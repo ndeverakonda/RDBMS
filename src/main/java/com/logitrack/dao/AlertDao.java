@@ -54,6 +54,24 @@ public class AlertDao {
         return jdbcTemplate.findMany(sql, this::mapRow);
     }
 
+    public int countBySensorId(Long sensorId) {
+        String sql = """
+                SELECT COUNT(*)
+                FROM alert
+                WHERE sensor_id = ?
+                """;
+
+        Integer count = jdbcTemplate.findOne(sql, rs -> {
+            try {
+                return rs.getInt(1);
+            } catch (SQLException e) {
+                throw new RuntimeException("Failed to count alerts", e);
+            }
+        }, sensorId);
+
+        return count == null ? 0 : count;
+    }
+
     private Alert mapRow(ResultSet rs) {
         try {
             return new Alert(

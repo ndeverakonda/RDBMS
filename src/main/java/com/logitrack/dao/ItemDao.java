@@ -62,6 +62,24 @@ public class ItemDao {
         return jdbcTemplate.findMany(sql, this::mapRow);
     }
 
+    public int countByWarehouseId(Long warehouseId) {
+        String sql = """
+                SELECT COUNT(*)
+                FROM item
+                WHERE warehouse_id = ?
+                """;
+
+        Integer count = jdbcTemplate.findOne(sql, rs -> {
+            try {
+                return rs.getInt(1);
+            } catch (SQLException e) {
+                throw new RuntimeException("Failed to count items", e);
+            }
+        }, warehouseId);
+
+        return count == null ? 0 : count;
+    }
+
     private Item mapRow(ResultSet rs) {
         try {
             return new Item(

@@ -65,6 +65,24 @@ public class SensorReadingDao {
         return jdbcTemplate.findMany(sql, this::mapRow);
     }
 
+    public int countBySensorId(Long sensorId) {
+        String sql = """
+                SELECT COUNT(*)
+                FROM sensor_reading
+                WHERE sensor_id = ?
+                """;
+
+        Integer count = jdbcTemplate.findOne(sql, rs -> {
+            try {
+                return rs.getInt(1);
+            } catch (SQLException e) {
+                throw new RuntimeException("Failed to count sensor readings", e);
+            }
+        }, sensorId);
+
+        return count == null ? 0 : count;
+    }
+
     private SensorReading mapRow(ResultSet rs) {
         try {
             return new SensorReading(
